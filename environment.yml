@@ -1,0 +1,16 @@
+name: fm_radio
+channels:
+  - ryanvolz
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - gnuradio-rds
+  - gnuradio-iio
+  - gnuradio-core
+  - pip
+  - pip:
+    - fastapi
+    - uvicorn
+    - python-multipart
+    - jinja2

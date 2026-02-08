@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.wav
+.vscode/
+.idea/
+.DS_Store

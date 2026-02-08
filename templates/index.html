@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FM Acil Durum Sistemi (PTY 31)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .pulse-red { animation: pulse-red 2s infinite; }
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex items-center justify-center">
+
+    <div class="container mx-auto max-w-lg p-6">
+        <!-- Header -->
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold tracking-tight text-blue-400">FM Uyarı Sistemi</h1>
+            <p class="text-slate-400 mt-2">RDS PTY 31 Kontrol Paneli</p>
+        </div>
+
+        <!-- Main Control Card -->
+        <div class="glass rounded-2xl p-8 shadow-2xl border-t-4 {% if is_alarm %}border-red-500{% else %}border-green-500{% endif %} transition-colors duration-500">
+            
+            <!-- Status Indicator -->
+            <div class="flex items-center justify-between mb-8">
+                <span class="text-sm font-semibold uppercase tracking-wider text-slate-400">Yayın Durumu</span>
+                {% if is_alarm %}
+                <span class="px-3 py-1 rounded-full bg-red-500/20 text-red-500 text-sm font-bold animate-pulse">
+                    Acil Durum (ALARM)
+                </span>
+                {% else %}
+                <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-500 text-sm font-bold">
+                    Normal Yayın
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Dashboard Info -->
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-black/30 p-3 rounded-lg text-center">
+                    <div class="text-xs text-slate-500 mb-1">PTY Kodu</div>
+                    <div class="text-xl font-mono font-bold {% if is_alarm %}text-red-400{% else %}text-slate-200{% endif %}">
+                        {% if is_alarm %}31{% else %}10{% endif %}
+                    </div>
+                </div>
+                <div class="bg-black/30 p-3 rounded-lg text-center">
+                    <div class="text-xs text-slate-500 mb-1">RDS Metni</div>
+                    <div class="text-sm font-mono text-slate-200 truncate px-2" title="{{ current_text }}">
+                        {{ current_text }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Form -->
+            <form action="/toggle_alarm" method="post" class="space-y-6">
+                
+                {% if not is_alarm %}
+                <!-- Normal Mode UI -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Acil Durum Mesajı</label>
+                    <input type="text" name="rds_text" value="DIKKAT! ACIL DURUM UYARISI - GUVENLI BOLGEYE GIDIN" 
+                           class="w-full bg-black/40 border border-slate-700 rounded-lg px-4 py-3 text-white focus:outline-None focus:border-red-500 transition-colors"
+                           required>
+                </div>
+
+                <input type="hidden" name="action" value="activate">
+                
+                <button type="submit" 
+                        class="w-full group relative flex items-center justify-center py-4 px-4 border border-transparent text-lg font-bold rounded-xl text-white bg-gradient-to-r from-red-600 to-red-800 hover:from-red-500 hover:to-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 shadow-lg transform transition-all hover:scale-[1.02]">
+                    <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                        <svg class="h-5 w-5 text-red-300 group-hover:text-red-100" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                    </span>
+                    ALARMI BAŞLAT
+                </button>
+                
+                {% else %}
+                <!-- Alarm Active UI -->
+                <div class="text-center py-4">
+                    <p class="text-red-400 font-medium animate-pulse mb-2">YAYINDA: {{ current_text }}</p>
+                    <div class="h-1 w-full bg-red-900 rounded-full overflow-hidden">
+                        <div class="h-full bg-red-500 animate-progress origin-left" style="width: 100%"></div>
+                    </div>
+                </div>
+
+                <input type="hidden" name="action" value="deactivate">
+                <input type="hidden" name="rds_text" value="Normal Yayin">
+
+                <button type="submit" 
+                        class="w-full py-4 px-4 border border-transparent text-lg font-bold rounded-xl text-slate-900 bg-white hover:bg-slate-200 shadow-lg transform transition-all hover:scale-[1.02]">
+                    ALARMI DURDUR
+                </button>
+                {% endif %}
+
+            </form>
+        </div>
+
+        <div class="mt-8 text-center text-xs text-slate-600">
+            <p>Sistem Bağlantısı: <span class="text-green-500">MOCK (Simülasyon)</span></p>
+            <p class="mt-1">ADALM-PLUTO | GNU Radio Backend v1.0</p>
+        </div>
+    </div>
+
+</body>
+</html>
